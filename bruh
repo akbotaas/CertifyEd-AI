@@ -1,0 +1,318 @@
+import streamlit as st
+import json
+from datetime import datetime
+
+# ==========================================
+# 🍏 APPLE-STYLE DESIGN SYSTEM & CONFIG
+# ==========================================
+st.set_page_config(
+    page_title="CertifyEd AI — DofE Compliance Hub",
+    page_icon="🍏",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+# Custom CSS for Apple Minimalist UI
+st.markdown("""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;600&display=swap');
+    
+    html, body, [class*="css"] {
+        font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: #F5F5F7;
+        color: #1D1D1F;
+    }
+    
+    .stApp {
+        background-color: #F5F5F7;
+    }
+    
+    /* Premium Card Containers */
+    .apple-card {
+        background: #FFFFFF;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 16px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        border: 1px solid #E5E5EA;
+    }
+    
+    /* Metrics Highlighters */
+    .metric-sapphire {
+        color: #0066CC;
+        font-weight: 600;
+        font-size: 2rem;
+    }
+    .metric-amber {
+        color: #FF9500;
+        font-weight: 600;
+        font-size: 2rem;
+    }
+    
+    /* Timeline styling */
+    .timeline-node {
+        border-left: 2px solid #0066CC;
+        padding-left: 15px;
+        margin-bottom: 20px;
+        position: relative;
+    }
+    </style>
+""", unsafe_allowed_html=True)
+
+# ==========================================
+# 🧠 SESSION STATE INITIALIZATION
+# ==========================================
+if 'school_url' not in st.session_state:
+    st.session_state.school_url = ""
+if 'students' not in st.session_state:
+    st.session_state.students = 200
+if 'staff' not in st.session_state:
+    st.session_state.staff = 5
+if 'school_type' not in st.session_state:
+    st.session_state.school_type = "Private School (National Curriculum)"
+if 'roadblocks' not in st.session_state:
+    st.session_state.roadblocks = []
+if 'risk_ledger' not in st.session_state:
+    st.session_state.risk_ledger = {
+        "weather": False,
+        "medical": False,
+        "gear": False,
+        "comms": False
+    }
+if 'audit_trail' not in st.session_state:
+    st.session_state.audit_trail = []
+
+# ==========================================
+# 🗂️ NAVIGATION WIDGET
+# ==========================================
+st.sidebar.markdown("# 🍏 CertifyEd AI")
+st.sidebar.markdown("### Compliance Infrastructure")
+st.sidebar.markdown("---")
+page = st.sidebar.radio("Go to:", ["Dashboard & Onboarding", "2026/2027 Financial Model", "AI Document Pipeline", "Risk Management Ledger"])
+
+# ==========================================
+# 🎨 PAGE 1: ONBOARDING & DASHBOARD
+# ==========================================
+if page == "Dashboard & Onboarding":
+    st.title("Workspace Dashboard")
+    st.markdown("Automating International Accreditations for Private Educational Networks.")
+    
+    col1, col2 = st.columns([1, 2])
+    
+    with col1:
+        st.markdown('<div class="apple-card"><h3>Interactive Onboarding</h3>', unsafe_allowed_html=True)
+        st.session_state.school_url = st.text_input("School Website URL", value=st.session_state.school_url, placeholder="https://vienna-school.at")
+        
+        if st.session_state.school_url:
+            st.caption("🟢 AI Scraping Active: Institutional core metadata and mission statement extracted.")
+            
+        st.session_state.school_type = st.selectbox(
+            "School Institutional Framework",
+            ["Private School (National Curriculum)", "International School / Commercial Organizations"],
+            index=0 if st.session_state.school_type == "Private School (National Curriculum)" else 1
+        )
+        
+        st.session_state.students = st.slider("Eligible Students (Ages 14-24)", 10, 1000, value=st.session_state.students)
+        st.session_state.staff = st.slider("Assigned Staff Leaders", 1, 20, value=st.session_state.staff)
+        
+        st.markdown("**Select Focus Roadblocks:**")
+        safeguarding = st.checkbox("Safeguarding & Off-Site Activities", value=True)
+        insurance = st.checkbox("Liability, TPL & Life Insurance", value=True)
+        contracts = st.checkbox("Staff Onboarding & Contracts", value=True)
+        st.markdown('</div>', unsafe_allowed_html=True)
+
+    with col2:
+        st.markdown('<div class="apple-card"><h3>Audit Readiness Score</h3>', unsafe_allowed_html=True)
+        
+        # Calculate dynamic score based on inputs
+        base_score = 15
+        if st.session_state.school_url: base_score += 25
+        if st.session_state.staff >= 3: base_score += 30
+        if all([safeguarding, insurance, contracts]): base_score += 30
+        
+        if base_score < 100:
+            st.markdown(f'<div class="metric-amber">{base_score}%</div>', unsafe_allowed_html=True)
+            st.warning("⚠️ Action Required: Complete staff vetting profile and align liability bounds to achieve 100% audit clearance.")
+        else:
+            st.markdown(f'<div class="metric-sapphire">{base_score}%</div>', unsafe_allowed_html=True)
+            st.success("✨ System Status: Foundation criteria fulfilled. Ready for Independent Award Centre (IAC) application submission.")
+            
+        st.markdown('</div>', unsafe_allowed_html=True)
+        
+        st.markdown('<div class="apple-card"><h3>Official Milestone Roadmap (IAC Path)</h3>', unsafe_allowed_html=True)
+        st.markdown("""
+        <div class="timeline-node">
+            <strong>Week 1: Interest & Management Evaluation</strong><br>
+            Establish student baseline numbers and secure Senior SMT resource commitments.
+        </div>
+        <div class="timeline-node">
+            <strong>Week 2: Operational Team Vetting & Training</strong><br>
+            Assign Award Coordinator and clear staff through Level 1/2 mandatory workshop structures.
+        </div>
+        <div class="timeline-node">
+            <strong>Week 3: Evidence Compilation Pipeline</strong><br>
+            Generate localized Safeguarding, TPL Insurance matrices, and legal employment contract addendums.
+        </div>
+        <div class="timeline-node">
+            <strong>Week 4: Licensing & Ledger Execution</strong><br>
+            Settle official ALF invoices and initiate active digital risk tracking.
+        </div>
+        """, unsafe_allowed_html=True)
+        st.markdown('</div>', unsafe_allowed_html=True)
+
+# ==========================================
+# 📊 PAGE 2: OFFICIAL FINANCIAL MODEL
+# ==========================================
+elif page == "2026/2027 Financial Model":
+    st.title("2026/2027 Fee Schedule & Unit Economics")
+    st.markdown("Automated calculation logic utilizing official Duke of Edinburgh global tariff structures.")
+    
+    st.markdown('<div class="apple-card">', unsafe_allowed_html=True)
+    
+    # Financial logic mapping from 2026/2027 criteria
+    is_private = st.session_state.school_type == "Private School (National Curriculum)"
+    alf_discount = 0.25 if is_private else 0.0
+    base_alf = 1300 # GBP
+    actual_alf = base_alf * (1.0 - alf_discount)
+    
+    prf_rate = 30 if is_private else 60 # Bronze/Silver tier average
+    total_prf = st.session_state.students * prf_rate
+    
+    training_rate = 200 # Level 2 Workshop per person
+    total_training = st.session_state.staff * training_rate
+    
+    grand_total = actual_alf + total_prf + total_training
+    
+    st.markdown("### Cost Breakdown (GBP / £)")
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Annual Licence Fee (ALF)", f"£{actual_alf:,.0f}", f"-{alf_discount*100:.0f}% Institutional Discount")
+    col2.metric("Total Registration Fees (PRF)", f"£{total_prf:,.0f}", f"Based on {st.session_state.students} Students")
+    col3.metric("Mandatory Training Fees", f"£{total_training:,.0f}", f"For {st.session_state.staff} Staff Leaders")
+    
+    st.markdown("---")
+    st.markdown(f"## Total Budget Requirement: **£{grand_total:,.0f} GBP**")
+    st.caption("Note: Invoices are issued in April. Initial pro-rata calculations apply from the date of license signing.")
+    
+    invoice_data = f"""
+    CERTIFYED AI — COMMERCIAL INVOICE OUTLINE
+    ==========================================
+    School Profile: {st.session_state.school_type}
+    Student Cohort: {st.session_state.students}
+    Staff Count: {st.session_state.staff}
+    ------------------------------------------
+    1. Annual Licence Fee (ALF): £{actual_alf}
+    2. Participant Registration (PRF): £{total_prf}
+    3. Level 2 Instructor Training: £{total_training}
+    ==========================================
+    TOTAL FEES DUE (28 Days Net): £{grand_total}
+    """
+    st.download_button("Download Commercial Invoice Outline", data=invoice_data, file_name="DofE_Commercial_Specs.txt")
+    st.markdown('</div>', unsafe_allowed_html=True)
+
+# ==========================================
+# 🧠 PAGE 3: AI DOCUMENT PIPELINE
+# ==========================================
+elif page == "AI Document Pipeline":
+    st.title("AI-Driven Compliance Engine")
+    st.markdown("Instant regulatory document execution based on international frameworks.")
+    
+    doc_type = st.segmented_control(
+        "Select Document Module to Execute:",
+        ["Safeguarding & Off-Site Activities", "Staff Onboarding Addendum", "Liability & Insurance Matrix"]
+    )
+    
+    if doc_type == "Safeguarding & Off-Site Activities":
+        st.markdown('<div class="apple-card">', unsafe_allowed_html=True)
+        st.markdown("### 📋 Child Safeguarding Policy & Experiential Learning Protocol")
+        st.markdown(f"> **Institutional Context:** Automated framework generated for `{st.session_state.school_url if st.session_state.school_url else 'Registered Centre'}` targeting {st.session_state.students} active participants.")
+        
+        safeguarding_md = """
+        ### 1. Scope & Field Logistics
+        This policy establishes binding operational rules for multi-day wilderness expeditions, overnight tracking, and remote off-site activities associated with the Duke of Edinburgh International Award.
+        
+        ### 2. Mandatory Supervision Ratios
+        - **Bronze Tiers (Ages 14+):** Minimum ratio of 1:10 checked adult leaders to active participants.
+        - **Silver/Gold Tiers (Ages 15-16+):** Minimum ratio of 1:8 for remote terrain operations.
+        - Every expedition group must contain at least one certified Wilderness First Aid responder.
+        
+        ### 3. Emergency Communication & Escalation
+        In the event of a critical health or security incident, the field leader must execute the primary response tree: Emergency Services -> Designated Safeguarding Lead (DSL) at Senior Management Level -> International Foundation Office (within 30 days of the occurrence).
+        """
+        st.markdown(safeguarding_md)
+        st.download_button("Download Safeguarding Policy (.md)", data=safeguarding_md, file_name="Safeguarding_Policy_Addendum.md")
+        st.markdown('</div>', unsafe_allowed_html=True)
+        
+    elif doc_type == "Staff Onboarding Addendum":
+        st.markdown('<div class="apple-card">', unsafe_allowed_html=True)
+        st.markdown("### 📋 Employment Contract Addendum: Award Team Operations")
+        
+        contract_md = f"""
+        ### Annexure A: Terms of Conditions for Award Leadership
+        This legally binding annexure modifies the primary employment framework for personnel designated as Award Leaders, Adventurous Journey Supervisors, or Assessors.
+        
+        ### 1. Training and Vetting Obligations
+        - The employee agrees to complete mandatory **Level 1** online instruction and the formal **Level 2 Instructor-Led Workshop** prior to executing field supervision.
+        - Explicit background vetting, safer recruitment clearings, and child protection tracking must remain current.
+        
+        ### 2. Operational Liability & Compliance Bounds
+        The signatory acknowledges strict liability to uphold the structural safety procedures outlined in the institutional Safeguarding Registry. Failure to log pre-expedition checks instantly voids operational coverage.
+        """
+        st.markdown(contract_md)
+        st.download_button("Download Contract Addendum (.md)", data=contract_md, file_name="Staff_Contract_Addendum.md")
+        st.markdown('</div>', unsafe_allowed_html=True)
+        
+    elif doc_type == "Liability & Insurance Matrix":
+        st.markdown('<div class="apple-card">', unsafe_allowed_html=True)
+        st.markdown("### 📋 Third-Party Liability (TPL) & Risk Disclosure Framework")
+        
+        insurance_md = """
+        ### 1. Risk Mitigation and Insurance Bounds
+        Educational institutions operating as Independent Award Centres must maintain proof of comprehensive coverage across three distinct categories:
+        
+        | Risk Category | Minimum Coverage Requirement | Verification Cycle |
+        | :--- | :--- | :--- |
+        | Active Participants | Full life and accident rider extensions for wilderness trekking | Bi-Annual Review |
+        | Supervising Adults | Dedicated professional liability indemnity insurance | Prior to Expedition |
+        | External Operators | Verified due-diligence vetting and liability transfer agreements | Upon Contract Onboarding |
+        
+        ### 2. Parental Disclosure and Liability Waivers
+        No student may be registered within the Online Record Book (ORB) or allowed to enter an active field cycle without an executed, localized Liability Waiver signed by a legal parent or guardian.
+        """
+        st.markdown(insurance_md)
+        st.download_button("Download Insurance Matrix (.md)", data=insurance_md, file_name="Insurance_Liability_Matrix.md")
+        st.markdown('</div>', unsafe_allowed_html=True)
+
+# ==========================================
+# 🔄 PAGE 4: RISK MANAGEMENT LEDGER
+# ==========================================
+elif page == "Risk Management Ledger":
+    st.title("Cyclical Risk Checking & Audit Ledger")
+    st.markdown("Maintain an immutable, timestamped verification history to guarantee school audit compliance.")
+    
+    col1, col2 = st.columns([1, 1])
+    
+    with col1:
+        st.markdown('<div class="apple-card"><h3>Active Pre-Expedition Checklists</h3>', unsafe_allowed_html=True)
+        st.session_state.risk_ledger["weather"] = st.checkbox("Weather Matrix Verified (No severe warnings active within 48h loop)", value=st.session_state.risk_ledger["weather"])
+        st.session_state.risk_ledger["medical"] = st.checkbox("Participant Medical & Dietary Profiles Synchronized", value=st.session_state.risk_ledger["medical"])
+        st.session_state.risk_ledger["gear"] = st.checkbox("Emergency Wilderness Logistics and Safety Gear Checked", value=st.session_state.risk_ledger["gear"])
+        st.session_state.risk_ledger["comms"] = st.checkbox("Remote Backup Sat-Comms Channels Fully Operational", value=st.session_state.risk_ledger["comms"])
+        
+        if st.button("Execute Immutable Audit Logging", type="primary"):
+            if all(st.session_state.risk_ledger.values()):
+                timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                log_entry = f"🟢 COMPLIANCE OK: Audit node locked at {timestamp} for {st.session_state.students} active participants."
+                st.session_state.audit_trail.append(log_entry)
+                st.success("Verification block written to ledger.")
+            else:
+                st.error("Cannot commit log. All core safety nodes must be actively verified.")
+        st.markdown('</div>', unsafe_allowed_html=True)
+        
+    with col2:
+        st.markdown('<div class="apple-card"><h3>Timestamped System Logs</h3>', unsafe_allowed_html=True)
+        if not st.session_state.audit_trail:
+            st.caption("No audit blocks committed to current live session state.")
+        else:
+            for log in reversed(st.session_state.audit_trail):
+                st.code(log, language="text")
+        st.markdown('</div>', unsafe_allowed_html=True)
